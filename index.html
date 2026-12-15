@@ -2515,8 +2515,7 @@
                         aria-label="Facebook">
 
                         <i class="fab fa-facebook-f"></i>
-						
-					</a>		
+		</a>
 
             </div>
 
@@ -2846,101 +2845,44 @@
 
 
         /* =====================================================
-           QUOTE FORM
+           QUOTE FORM - WEB3FORMS
         ===================================================== */
 
-        document
-            .getElementById("quoteForm")
-            .addEventListener(
-                "submit",
-                function (event) {
+        const quoteForm = document.getElementById("quoteForm");
+        const quoteSubmitBtn = quoteForm.querySelector('button[type="submit"]');
 
-                    event.preventDefault();
+        quoteForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
 
+            const formData = new FormData(quoteForm);
+            formData.append("access_key", "c02bc6fa-7166-4a6e-b685-173ffd95cb80");
+            formData.append("subject", "Flaxia Fibers - Quote Request");
 
-                    const name =
-                        document
-                            .getElementById("name")
-                            .value;
+            const originalButtonHTML = quoteSubmitBtn.innerHTML;
+            quoteSubmitBtn.disabled = true;
+            quoteSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
 
+            try {
+                const response = await fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    body: formData
+                });
 
-                    const company =
-                        document
-                            .getElementById("company")
-                            .value;
+                const data = await response.json();
 
-
-                    const email =
-                        document
-                            .getElementById("email")
-                            .value;
-
-
-                    const phone =
-                        document
-                            .getElementById("phone")
-                            .value;
-
-
-                    const product =
-                        document
-                            .getElementById("product")
-                            .value;
-
-
-                    const message =
-                        document
-                            .getElementById("message")
-                            .value;
-
-
-                    const subject =
-                        encodeURIComponent(
-                            "Flaxia Fibers - Quote Request"
-                        );
-
-
-                    const body =
-                        encodeURIComponent(
-
-                            "Name: " +
-                            name +
-
-                            "\nCompany: " +
-                            company +
-
-                            "\nEmail: " +
-                            email +
-
-                            "\nPhone / WhatsApp: " +
-                            phone +
-
-                            "\nProduct: " +
-                            product +
-
-                            "\n\nRequirements:\n" +
-                            message
-
-                        );
-
-
-                    /*
-                       CHANGE THIS EMAIL ADDRESS
-                       TO YOUR REAL BUSINESS EMAIL.
-                    */
-
-                    window.location.href =
-
-                        "mailto:info@flaxiafibers.com" +
-
-                        "?subject=" +
-                        subject +
-
-                        "&body=" +
-                        body;
-
+                if (response.ok && data.success) {
+                    alert("Thank you! Your quote request has been sent successfully. We will contact you soon.");
+                    quoteForm.reset();
+                } else {
+                    alert("Sorry, your message could not be sent. " + (data.message || "Please try again."));
                 }
-            );
+            } catch (error) {
+                alert("Something went wrong while sending your request. Please check your internet connection and try again.");
+            } finally {
+                quoteSubmitBtn.disabled = false;
+                quoteSubmitBtn.innerHTML = originalButtonHTML;
+            }
+        });
 
     </script>
 
